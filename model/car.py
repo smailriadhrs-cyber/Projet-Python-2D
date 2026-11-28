@@ -157,15 +157,40 @@ class Car:
         self.x += self.vx
         self.y += self.vy
         self.speed = math.hypot(self.vx, self.vy)
+    def _darken_color(self, amount: int) -> tuple[int, int, int]:
+        """Retourne une version plus foncee de la couleur de la voiture."""
+        return tuple(max(0, c - amount) for c in self.color)
         
 
     def build_sprite(self) -> pygame.Surface:
-        """Construit l'image de la voiture avec sa couleur et son pare-brise."""
-        surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
-        pygame.draw.rect(surf, self.color, (0, 0, CAR_WIDTH, CAR_HEIGHT), border_radius=5)
-        pygame.draw.rect(
-            surf, (180, 220, 255), (5, CAR_HEIGHT - 16, CAR_WIDTH - 10, 10), border_radius=2
-        )
+        """Construit le sprite detaille de la voiture (roues, bande, vitres, phares, aileron)."""
+        w = CAR_WIDTH
+        h = CAR_HEIGHT
+        surf = pygame.Surface((w, h), pygame.SRCALPHA)
+
+        dark_body = self._darken_color(55)
+        wheel_color = (25, 25, 30)
+        spoiler_color = (35, 35, 45)
+        stripe_color = (240, 240, 240)
+        headlight_color = (255, 245, 150)
+        wheels = [
+            (0, 7, 5, 11),
+            (w - 5, 7, 5, 11),
+            (0, h - 18, 5, 11),
+            (w - 5, h - 18, 5, 11),
+        ]
+        for wheel_rect in wheels:
+            pygame.draw.rect(surf, wheel_color, wheel_rect, border_radius=2)
+        body_rect = (3, 2, w - 6, h - 4)
+        pygame.draw.rect(surf, self.color, body_rect, border_radius=7)
+        pygame.draw.rect(surf, dark_body, body_rect, width=2, border_radius=7)
+        pygame.draw.rect(surf, stripe_color, (w // 2 - 2, 4, 4, h - 8))
+        pygame.draw.rect(surf, (110, 160, 195), (7, 11, w - 14, 6), border_radius=2)
+        pygame.draw.rect(surf, dark_body, (7, 17, w - 14, h - 38), border_radius=2)
+        pygame.draw.rect(surf, (170, 225, 255), (6, h - 21, w - 12, 9), border_radius=3)
+        pygame.draw.rect(surf, headlight_color, (6, h - 6, 5, 3), border_radius=1)
+        pygame.draw.rect(surf, headlight_color, (w - 11, h - 6, 5, 3), border_radius=1)
+        pygame.draw.rect(surf, spoiler_color, (4, 3, w - 8, 4), border_radius=2)
         return surf
 
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
