@@ -85,3 +85,11 @@ class GameView:
 
         menu_hint = self.font.render("Echap : retour au menu", True, COLOR_TEXT)
         self.screen.blit(menu_hint, (16, 16))
+
+        if model.race is not None:
+            for player_id, car in enumerate(model.cars, start=1):
+                visited = model.race.get_visited_count(player_id)
+                total = model.race.checkpoint_count
+                checkpoint_text = self.font.render(
+                    f"J{player_id} : checkpoints {visited}/{total}", True, car.color)
+                self.screen.blit(checkpoint_text, (370 + (player_id - 1) * 300, 16))

@@ -33,8 +33,17 @@ Développer en groupe un jeu de course de voitures en 2D pour deux joueurs sur u
 - **Échap** pendant une course ramène au menu en conservant la sélection.
 - **Échap** dans le menu ferme le jeu.
 
+## Suivi des checkpoints
+
+- Les cases `C` reliées par un côté forment une seule zone de checkpoint. Les contacts en diagonale ne regroupent pas les zones.
+- Chaque joueur possède son propre suivi, affiché en haut de l'écran. Une zone ne compte qu'une fois, même si le joueur traverse plusieurs de ses cases ou y repasse.
+- Les zones peuvent être traversées dans n'importe quel ordre. Une chute conserve les validations ; démarrer une nouvelle course remet les deux compteurs à zéro.
+- Le comptage des tours et la victoire ne sont pas encore implémentés.
+
 ## Utilisation de l'IA — contribution d'Issam
 
 Pour la sélection des circuits et le retour au menu, Issam a utilisé une IA pour expliquer l'énoncé, le code existant et Git, aider à la conception, générer du code, des commentaires et des docstrings, et effectuer des vérifications automatisées. L'IA a également aidé à rédiger cette documentation. Issam a suivi des explications progressives et vérifié manuellement le fonctionnement du menu et le lancement des circuits dans le jeu.
 
-Cette déclaration concerne uniquement cette contribution et ne décrit pas les pratiques des autres membres du groupe.
+L'IA a également aidé à concevoir et coder le regroupement des cases de checkpoint, le suivi séparé des joueurs et son affichage, ainsi qu'à vérifier ces comportements automatiquement.
+
+Cette déclaration concerne uniquement les contributions d'Issam et ne décrit pas les pratiques des autres membres du groupe.
