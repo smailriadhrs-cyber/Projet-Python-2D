@@ -27,6 +27,7 @@ class Car:
         self.speed: float = 0.0
         self.angle: float = start_angle
         self.is_drifting: bool = False
+        self.drift_marks: list[tuple[float, float, int]] = []
         self.checkpoint_x: float = start_x
         self.checkpoint_y: float = start_y
         self.checkpoint_angle: float = start_angle
@@ -93,6 +94,27 @@ class Car:
         self.vy = 0.0
         self.speed = 0.0
         self.is_drifting = False
+        self.drift_marks.clear()
+    def update_drift_marks(self) -> None:
+        """Met a jour la duree de vie des traces de pneus et en ajoute en derapage."""
+        self.drift_marks = [
+            (mx, my, ttl - 1) for mx, my, ttl in self.drift_marks if ttl > 1
+        ]
+
+        if not self.is_drifting:
+            return
+
+        fx, fy = self.get_forward_vector()
+        lx, ly = self.get_lateral_vector()
+
+        rear_x = self.x - fx * (CAR_HEIGHT * 0.25)
+        rear_y = self.y - fy * (CAR_HEIGHT * 0.25)
+        half_width = CAR_WIDTH * 0.4
+
+        left_wheel = (rear_x - lx * half_width, rear_y - ly * half_width, 60)
+        right_wheel = (rear_x + lx * half_width, rear_y + ly * half_width, 60)
+        self.drift_marks.append(left_wheel)
+        self.drift_marks.append(right_wheel)
     def turn_left(self) -> None:
         """Fait tourner la voiture a gauche si elle est en mouvement."""
         if math.hypot(self.vx, self.vy) < 0.05:
@@ -157,6 +179,7 @@ class Car:
         self.x += self.vx
         self.y += self.vy
         self.speed = math.hypot(self.vx, self.vy)
+        self.update_drift_marks()
     def _darken_color(self, amount: int) -> tuple[int, int, int]:
         """Retourne une version plus foncee de la couleur de la voiture."""
         return tuple(max(0, c - amount) for c in self.color)
