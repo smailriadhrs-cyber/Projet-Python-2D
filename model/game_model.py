@@ -1,6 +1,7 @@
 from constants import GameState, GRID_ROWS, GRID_COLS, COLOR_CAR_P1, COLOR_CAR_P2, TILE_SIZE
 from model.car import Car
 from model.circuit import Circuit
+from model.race_coordinator import RaceCoordinator
 from model.road_tile import RoadTile
 
 
@@ -11,6 +12,7 @@ class GameModel:
         """Initialise le modele sur le menu principal sans circuit charge."""
         self.state: str = GameState.MENU
         self.circuit: Circuit | None = None
+        self.race: RaceCoordinator | None = None
         self.cars: list[Car] = []
         self.circuit_names: list[str] = Circuit.get_available_circuits()
         self.selected_circuit_index: int = 0
@@ -28,6 +30,7 @@ class GameModel:
     def load_circuit(self) -> None:
         """Charge le circuit selectionne et cree les deux voitures au depart."""
         self.circuit = Circuit.create_by_name(self.get_selected_circuit_name())
+        self.race = RaceCoordinator(self.circuit)
         self.spawn_cars()
 
     def spawn_cars(self) -> None:
@@ -43,10 +46,10 @@ class GameModel:
 
     def update(self) -> None:
         """Met a jour les interactions terrain/blocs et la physique de chaque voiture."""
-        if self.state != GameState.RACING or self.circuit is None:
+        if self.state != GameState.RACING or self.circuit is None or self.race is None:
             return
 
-        for car in self.cars:
+        for player_id, car in enumerate(self.cars, start=1):
             tile = self.circuit.get_tile_at_pixel(car.x, car.y)
 
             if tile.is_void():
@@ -55,6 +58,7 @@ class GameModel:
 
             if tile.is_checkpoint():
                 car.save_checkpoint(tile)
+                self.race.record_checkpoint(player_id, tile)
 
             if tile.is_boost():
                 car.apply_boost()
