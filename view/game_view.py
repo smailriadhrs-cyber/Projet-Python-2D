@@ -34,10 +34,36 @@ class GameView:
             "Jeu de course 2D", True, COLOR_ACCENT)
         self.screen.blit(title_surf, title_surf.get_rect(center=(cx, 160)))
 
+        circuit_rect = pygame.Rect(cx - 210, 202, 420, 56)
+        pygame.draw.rect(self.screen, COLOR_PANEL, circuit_rect, border_radius=8)
+        pygame.draw.rect(self.screen, COLOR_PANEL_BORDER,
+                         circuit_rect, 2, border_radius=8)
+
+        # Les fleches indiquent les deux sens de selection au clavier.
+        arrow_y = circuit_rect.centery
+        pygame.draw.polygon(self.screen, COLOR_ACCENT, [
+            (circuit_rect.left - 38, arrow_y),
+            (circuit_rect.left - 20, arrow_y - 12),
+            (circuit_rect.left - 20, arrow_y + 12),
+        ])
+        pygame.draw.polygon(self.screen, COLOR_ACCENT, [
+            (circuit_rect.right + 38, arrow_y),
+            (circuit_rect.right + 20, arrow_y - 12),
+            (circuit_rect.right + 20, arrow_y + 12),
+        ])
+
+        circuit_surf = self.font.render(
+            model.get_selected_circuit_name(), True, COLOR_TEXT)
+        self.screen.blit(circuit_surf, circuit_surf.get_rect(center=circuit_rect.center))
+
+        controls_surf = self.font.render(
+            "Appuyer sur les flèches pour choisir un circuit", True, COLOR_TEXT)
+        self.screen.blit(controls_surf, controls_surf.get_rect(center=(cx, 280)))
+
         options = [("JOUER (Enter)", GameState.RACING),
                    ("QUITTER (Escape)", None)]
         for i, (label, _) in enumerate(options):
-            y = 320 + i * 80
+            y = 350 + i * 80
             rect = pygame.Rect(cx - 140, y - 25, 280, 50)
             pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
             pygame.draw.rect(self.screen, COLOR_PANEL_BORDER,
@@ -56,3 +82,6 @@ class GameView:
         for car in model.cars:
             surf, rect = car.get_rotated_sprite()
             self.screen.blit(surf, rect)
+
+        menu_hint = self.font.render("Echap : retour au menu", True, COLOR_TEXT)
+        self.screen.blit(menu_hint, (16, 16))

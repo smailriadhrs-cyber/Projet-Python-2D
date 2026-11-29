@@ -12,9 +12,22 @@ class GameModel:
         self.state: str = GameState.MENU
         self.circuit: Circuit | None = None
         self.cars: list[Car] = []
+        self.circuit_names: list[str] = Circuit.get_available_circuits()
+        self.selected_circuit_index: int = 0
+
+    def get_selected_circuit_name(self) -> str:
+        """Retourne le nom du circuit selectionne dans le menu."""
+        return self.circuit_names[self.selected_circuit_index]
+
+    def change_circuit_selection(self, direction: int) -> None:
+        """Selectionne le circuit suivant (1) ou precedent (-1), en boucle."""
+        self.selected_circuit_index = (
+            self.selected_circuit_index + direction
+        ) % len(self.circuit_names)
 
     def load_circuit(self) -> None:
-        self.circuit = Circuit.create_by_name("Circuit 2 - Chicane")
+        """Charge le circuit selectionne et cree les deux voitures au depart."""
+        self.circuit = Circuit.create_by_name(self.get_selected_circuit_name())
         self.spawn_cars()
 
     def spawn_cars(self) -> None:
