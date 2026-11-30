@@ -5,6 +5,7 @@ from constants import (
     CAR_TURN_SPEED, CAR_AIR_FRICTION, CAR_GRIP_FACTOR,
     CAR_DRIFT_FRICTION_FACTOR, CAR_DRIFT_SLOWDOWN_FACTOR,
     CAR_BOOST_ACCELERATION, CAR_BOOST_MAX_SPEED,
+    CAR_COLLISION_RADIUS, CAR_BOUNCE,
     CAR_WIDTH, CAR_HEIGHT, TILE_SIZE
 )
 from model.road_tile import RoadTile
@@ -221,3 +222,43 @@ class Car:
         rotated = pygame.transform.rotate(self.sprite, -self.angle)
         rect = rotated.get_rect(center=(int(self.x), int(self.y)))
         return rotated, rect
+    def resolve_collision(self, other: "Car") -> None:
+        """Detecte et resout une collision circulaire avec une autre voiture."""
+        dx = other.x - self.x
+        dy = other.y - self.y
+        distance = math.hypot(dx, dy)
+        min_distance = CAR_COLLISION_RADIUS * 2
+
+        if distance >= min_distance:
+            return
+
+        # Vecteur normal unitaire reliant les deux voitures
+        if distance == 0:
+            nx, ny = 1.0, 0.0
+        else:
+            nx = dx / distance
+            ny = dy / distance
+
+        # 1. Repousse les voitures pour supprimer le chevauchement
+        overlap = (min_distance - distance) / 2
+        self.x -= nx * overlap
+        self.y -= ny * overlap
+        other.x += nx * overlap
+        other.y += ny * overlap
+
+        # 2. Applique un rebond si les voitures se rapprochent
+        rel_vx = other.vx - self.vx
+        rel_vy = other.vy - self.vy
+        vel_along_normal = rel_vx * nx + rel_vy * ny
+
+        if vel_along_normal >= 0:
+            return
+
+        impulse = -(1 + CAR_BOUNCE) * vel_along_normal / 2
+        self.vx -= impulse * nx
+        self.vy -= impulse * ny
+        other.vx += impulse * nx
+        other.vy += impulse * ny
+
+        self.speed = math.hypot(self.vx, self.vy)
+        other.speed = math.hypot(other.vx, other.vy)
