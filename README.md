@@ -38,12 +38,21 @@ Développer en groupe un jeu de course de voitures en 2D pour deux joueurs sur u
 - Les cases `C` reliées par un côté forment une seule zone de checkpoint. Les contacts en diagonale ne regroupent pas les zones.
 - Chaque joueur possède son propre suivi, affiché en haut de l'écran. Une zone ne compte qu'une fois, même si le joueur traverse plusieurs de ses cases ou y repasse.
 - Les zones peuvent être traversées dans n'importe quel ordre. Une chute conserve les validations ; démarrer une nouvelle course remet les deux compteurs à zéro.
-- Le comptage des tours et la victoire ne sont pas encore implémentés.
+
+## Comptage des tours
+
+- Chaque joueur commence avec zéro tour terminé. Entrer sur une case d'arrivée `L` valide un tour seulement si toutes les zones de checkpoint ont été traversées.
+- Un tour validé remet les checkpoints de ce joueur à zéro pour le tour suivant, sans modifier ceux de l'autre joueur.
+- Rester sur l'arrivée ou passer entre ses cases voisines ne compte pas plusieurs tours. Un passage avec des checkpoints manquants ne compte aucun tour et conserve les validations déjà acquises.
+- Les tours terminés sont affichés sous les checkpoints. Une nouvelle course remet les deux suivis à zéro.
+- Le nombre de tours requis et la victoire seront ajoutés dans une prochaine étape.
 
 ## Utilisation de l'IA — contribution d'Issam
 
 Pour la sélection des circuits et le retour au menu, Issam a utilisé une IA pour expliquer l'énoncé, le code existant et Git, aider à la conception, générer du code, des commentaires et des docstrings, et effectuer des vérifications automatisées. L'IA a également aidé à rédiger cette documentation. Issam a suivi des explications progressives et vérifié manuellement le fonctionnement du menu et le lancement des circuits dans le jeu.
 
 L'IA a également aidé à concevoir et coder le regroupement des cases de checkpoint, le suivi séparé des joueurs et son affichage, ainsi qu'à vérifier ces comportements automatiquement.
+
+Pour le comptage des tours, l'IA a aidé à concevoir et coder la validation à l'arrivée, la remise à zéro des checkpoints et l'affichage, ainsi qu'à préparer les vérifications.
 
 Cette déclaration concerne uniquement les contributions d'Issam et ne décrit pas les pratiques des autres membres du groupe.

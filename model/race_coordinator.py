@@ -4,13 +4,15 @@ from model.road_tile import RoadTile
 
 
 class RaceCoordinator:
-    """Identifie les zones de checkpoint et suit les passages de chaque joueur."""
+    """Suit les checkpoints et les tours termines de chaque joueur."""
 
     def __init__(self, circuit: Circuit):
         """Regroupe les cases C reliees par un cote en une seule zone."""
         self.checkpoint_ids: dict[tuple[int, int], int] = {}
         self.checkpoint_count: int = 0
         self.visited_checkpoints: dict[int, set[int]] = {1: set(), 2: set()}
+        self.completed_laps: dict[int, int] = {1: 0, 2: 0}
+        self.was_on_finish: dict[int, bool] = {1: False, 2: False}
 
         tiles = circuit.get_tiles_by_block("checkpoint")
         positions = {(tile.col, tile.row) for tile in tiles}
@@ -49,3 +51,22 @@ class RaceCoordinator:
     def get_visited_count(self, player_id: int) -> int:
         """Retourne le nombre de zones differentes traversees par ce joueur."""
         return len(self.visited_checkpoints[player_id])
+
+    def update_finish(self, player_id: int, tile: RoadTile) -> bool:
+        """Observe chaque case et renvoie True si l'entree sur l'arrivee valide un tour."""
+        on_finish = tile.is_finish()
+        entering_finish = on_finish and not self.was_on_finish[player_id]
+        self.was_on_finish[player_id] = on_finish
+
+        if not entering_finish:
+            return False
+        if self.checkpoint_count == 0 or self.get_visited_count(player_id) != self.checkpoint_count:
+            return False
+
+        self.completed_laps[player_id] += 1
+        self.visited_checkpoints[player_id].clear()
+        return True
+
+    def get_completed_laps(self, player_id: int) -> int:
+        """Retourne le nombre de tours termines par ce joueur."""
+        return self.completed_laps[player_id]
