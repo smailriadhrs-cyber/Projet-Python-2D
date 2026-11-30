@@ -92,4 +92,10 @@ class GameView:
                 total = model.race.checkpoint_count
                 checkpoint_text = self.font.render(
                     f"J{player_id} : checkpoints {visited}/{total}", True, car.color)
-                self.screen.blit(checkpoint_text, (370 + (player_id - 1) * 300, 16))
+                player_x = 370 + (player_id - 1) * 300
+                self.screen.blit(checkpoint_text, (player_x, 4))
+
+                laps = model.race.get_completed_laps(player_id)
+                lap_text = self.font.render(
+                    f"Tours termines : {laps}", True, car.color)
+                self.screen.blit(lap_text, (player_x, 32))

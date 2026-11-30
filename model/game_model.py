@@ -51,6 +51,7 @@ class GameModel:
 
         for player_id, car in enumerate(self.cars, start=1):
             tile = self.circuit.get_tile_at_pixel(car.x, car.y)
+            self.race.update_finish(player_id, tile)
 
             if tile.is_void():
                 car.reset_to_checkpoint()
