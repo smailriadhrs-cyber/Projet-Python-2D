@@ -43,6 +43,12 @@ class GameModel:
             Car(p1_x, p1_y, start_angle=90.0, color=COLOR_CAR_P1),
             Car(p2_x, p2_y, start_angle=90.0, color=COLOR_CAR_P2),
         ]
+    def handle_car_collisions(self) -> None:
+        """Verifie et resout les collisions entre toutes les paires de voitures."""
+        nb_cars = len(self.cars)
+        for i in range(nb_cars):
+            for j in range(i + 1, nb_cars):
+                self.cars[i].resolve_collision(self.cars[j])
 
     def update(self) -> None:
         """Met a jour les interactions terrain/blocs et la physique de chaque voiture."""
@@ -64,3 +70,4 @@ class GameModel:
                 car.apply_boost()
 
             car.update_position(tile)
+            self.handle_car_collisions()
