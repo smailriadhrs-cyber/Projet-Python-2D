@@ -28,6 +28,8 @@ class Car:
         self.speed: float = 0.0
         self.angle: float = start_angle
         self.is_drifting: bool = False
+        self.brake_light_timer: int = 0
+        self.boost_timer: int = 0
         self.drift_marks: list[tuple[float, float, int]] = []
         self.checkpoint_x: float = start_x
         self.checkpoint_y: float = start_y
@@ -60,6 +62,7 @@ class Car:
             self.vy *= ratio
     def brake(self, traction: float = 1.0) -> None:
         """Freine puis recule selon la traction du terrain jusqu'a la vitesse max arriere."""
+        self.brake_light_timer = 4
         fx, fy = self.get_forward_vector()
         self.vx -= fx * CAR_BRAKE * traction
         self.vy -= fy * CAR_BRAKE * traction
@@ -71,6 +74,7 @@ class Car:
             self.vy += fy * diff
     def apply_boost(self) -> None:
         """Donne un bonus d'acceleration lorsque la voiture passe sur un bloc boost."""
+        self.boost_timer = 15
         fx, fy = self.get_forward_vector()
         self.vx += fx * CAR_BOOST_ACCELERATION
         self.vy += fy * CAR_BOOST_ACCELERATION
@@ -88,6 +92,8 @@ class Car:
 
     def reset_to_checkpoint(self) -> None:
         """Teleporte la voiture au dernier checkpoint avec une vitesse nulle."""
+        self.brake_light_timer = 0
+        self.boost_timer = 0
         self.x = self.checkpoint_x
         self.y = self.checkpoint_y
         self.angle = self.checkpoint_angle
@@ -143,6 +149,10 @@ class Car:
 
     def update_position(self, tile: RoadTile) -> None:
         """Met a jour le derapage, la vitesse et la position selon le terrain courant."""
+        if self.brake_light_timer > 0:
+            self.brake_light_timer -= 1
+        if self.boost_timer > 0:
+            self.boost_timer -= 1
         self.apply_air_friction()
 
         fx, fy = self.get_forward_vector()
@@ -217,9 +227,52 @@ class Car:
         pygame.draw.rect(surf, spoiler_color, (4, 3, w - 8, 4), border_radius=2)
         return surf
 
+    def _build_effect_sprite(self, is_boosting: bool) -> pygame.Surface:
+        """Cree une surface temporaire avec les feux stop et/ou la flamme de boost."""
+        margin = 16
+        surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT + 2 * margin), pygame.SRCALPHA)
+        surf.blit(self.sprite, (0, margin))
+
+        # Feux stop arriere (en haut de la voiture) avec coeur clair pour ressortir meme sur le rouge
+        if self.brake_light_timer > 0:
+            left_light = (5, margin + 2, 5, 4)
+            right_light = (CAR_WIDTH - 10, margin + 2, 5, 4)
+            pygame.draw.rect(surf, (255, 30, 30), left_light, border_radius=1)
+            pygame.draw.rect(surf, (255, 30, 30), right_light, border_radius=1)
+            pygame.draw.rect(surf, (255, 190, 190), (6, margin + 3, 3, 2))
+            pygame.draw.rect(surf, (255, 190, 190), (CAR_WIDTH - 9, margin + 3, 3, 2))
+
+        # Flamme de boost qui scintille legerement derriere l'aileron
+        if is_boosting:
+            cx = CAR_WIDTH // 2
+            base_y = margin + 2
+            flame_len = 14 if (pygame.time.get_ticks() // 60) % 2 == 0 else 10
+
+            outer_flame = [
+                (cx - 6, base_y),
+                (cx + 6, base_y),
+                (cx, base_y - flame_len),
+            ]
+            inner_flame = [
+                (cx - 3, base_y),
+                (cx + 3, base_y),
+                (cx, base_y - flame_len + 4),
+            ]
+            pygame.draw.polygon(surf, (255, 130, 0), outer_flame)
+            pygame.draw.polygon(surf, (255, 240, 120), inner_flame)
+
+        return surf
+
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
-        """Retourne le sprite tourne selon l'angle actuel et son rectangle centre."""
-        rotated = pygame.transform.rotate(self.sprite, -self.angle)
+        """Retourne le sprite (avec effets actifs si besoin) tourne selon l'angle."""
+        is_boosting = self.boost_timer > 0 or self.speed > CAR_MAX_SPEED + 0.1
+
+        if self.brake_light_timer > 0 or is_boosting:
+            base_sprite = self._build_effect_sprite(is_boosting)
+        else:
+            base_sprite = self.sprite
+
+        rotated = pygame.transform.rotate(base_sprite, -self.angle)
         rect = rotated.get_rect(center=(int(self.x), int(self.y)))
         return rotated, rect
     def resolve_collision(self, other: "Car") -> None:
