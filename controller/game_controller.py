@@ -42,6 +42,8 @@ class GameController:
             self.handle_menu_key(key)
         elif state == GameState.RACING and key == pygame.K_ESCAPE:
             self.model.state = GameState.MENU
+        elif state == GameState.FINISHED and key in (pygame.K_ESCAPE, pygame.K_RETURN):
+            self.model.state = GameState.MENU
 
     def handle_menu_key(self, key: int) -> None:
         if key == pygame.K_RETURN:

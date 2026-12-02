@@ -45,7 +45,13 @@ Développer en groupe un jeu de course de voitures en 2D pour deux joueurs sur u
 - Un tour validé remet les checkpoints de ce joueur à zéro pour le tour suivant, sans modifier ceux de l'autre joueur.
 - Rester sur l'arrivée ou passer entre ses cases voisines ne compte pas plusieurs tours. Un passage avec des checkpoints manquants ne compte aucun tour et conserve les validations déjà acquises.
 - Les tours terminés sont affichés sous les checkpoints. Une nouvelle course remet les deux suivis à zéro.
-- Le nombre de tours requis et la victoire seront ajoutés dans une prochaine étape.
+- Chaque circuit demande actuellement **3 tours**, réglables dans `CIRCUIT_LAPS` dans `model/circuit.py`. Ce nombre est un choix de conception.
+
+## Fin de course
+
+- Le premier joueur qui termine le nombre de tours requis gagne. Les commandes de conduite et la physique cessent d'évoluer à la fin de la course.
+- Un panneau affiche le gagnant. Si les deux joueurs terminent dans la même mise à jour, le jeu annonce une égalité.
+- **Entrée** ou **Échap** ramène au menu. Relancer une course réinitialise les tours, les checkpoints et le résultat.
 
 ## Utilisation de l'IA — contribution d'Issam
 
@@ -54,5 +60,7 @@ Pour la sélection des circuits et le retour au menu, Issam a utilisé une IA po
 L'IA a également aidé à concevoir et coder le regroupement des cases de checkpoint, le suivi séparé des joueurs et son affichage, ainsi qu'à vérifier ces comportements automatiquement.
 
 Pour le comptage des tours, l'IA a aidé à concevoir et coder la validation à l'arrivée, la remise à zéro des checkpoints et l'affichage, ainsi qu'à préparer les vérifications.
+
+L'IA a également aidé à ajouter le nombre de tours par circuit, la détection du gagnant ou d'une égalité, l'état de fin de course et l'écran de résultat, avec des vérifications automatisées.
 
 Cette déclaration concerne uniquement les contributions d'Issam et ne décrit pas les pratiques des autres membres du groupe.

@@ -1,8 +1,12 @@
-from constants import GameState, GRID_ROWS, GRID_COLS, COLOR_CAR_P1, COLOR_CAR_P2, TILE_SIZE
+from constants import (
+    GameState,
+    COLOR_CAR_P1,
+    COLOR_CAR_P2,
+    TILE_SIZE,
+)
 from model.car import Car
 from model.circuit import Circuit
 from model.race_coordinator import RaceCoordinator
-from model.road_tile import RoadTile
 
 
 class GameModel:
@@ -36,23 +40,44 @@ class GameModel:
     def spawn_cars(self) -> None:
         """Cree les deux voitures aux positions de depart 1 et 2 du circuit."""
         starts = self.circuit.get_start_positions()
-        p1_x, p1_y = starts.get(1, (6.5 * TILE_SIZE, 9.5 * TILE_SIZE))
-        p2_x, p2_y = starts.get(2, (6.5 * TILE_SIZE, 10.5 * TILE_SIZE))
+
+        p1_x, p1_y = starts.get(
+            1, (6.5 * TILE_SIZE, 9.5 * TILE_SIZE)
+        )
+        p2_x, p2_y = starts.get(
+            2, (6.5 * TILE_SIZE, 10.5 * TILE_SIZE)
+        )
 
         self.cars = [
-            Car(p1_x, p1_y, start_angle=90.0, color=COLOR_CAR_P1),
-            Car(p2_x, p2_y, start_angle=90.0, color=COLOR_CAR_P2),
+            Car(
+                p1_x,
+                p1_y,
+                start_angle=90.0,
+                color=COLOR_CAR_P1,
+            ),
+            Car(
+                p2_x,
+                p2_y,
+                start_angle=90.0,
+                color=COLOR_CAR_P2,
+            ),
         ]
+
     def handle_car_collisions(self) -> None:
         """Verifie et resout les collisions entre toutes les paires de voitures."""
         nb_cars = len(self.cars)
+
         for i in range(nb_cars):
             for j in range(i + 1, nb_cars):
                 self.cars[i].resolve_collision(self.cars[j])
 
     def update(self) -> None:
-        """Met a jour les interactions terrain/blocs et la physique de chaque voiture."""
-        if self.state != GameState.RACING or self.circuit is None or self.race is None:
+        """Met a jour les voitures, les collisions et la fin de course."""
+        if (
+            self.state != GameState.RACING
+            or self.circuit is None
+            or self.race is None
+        ):
             return
 
         for player_id, car in enumerate(self.cars, start=1):
@@ -71,4 +96,8 @@ class GameModel:
                 car.apply_boost()
 
             car.update_position(tile)
-            self.handle_car_collisions()
+
+        self.handle_car_collisions()
+
+        if self.race.check_race_end():
+            self.state = GameState.FINISHED

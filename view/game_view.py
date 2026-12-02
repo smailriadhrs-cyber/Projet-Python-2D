@@ -24,6 +24,9 @@ class GameView:
             self._draw_menu(model)
         elif model.state == GameState.RACING:
             self._draw_racing(model)
+        elif model.state == GameState.FINISHED:
+            self._draw_racing(model)
+            self._draw_result(model)
         pygame.display.flip()
 
     def _draw_menu(self, model: GameModel) -> None:
@@ -100,5 +103,32 @@ class GameView:
 
                 laps = model.race.get_completed_laps(player_id)
                 lap_text = self.font.render(
-                    f"Tours termines : {laps}", True, car.color)
+                    f"Tours termines : {laps}/{model.race.total_laps}", True, car.color)
                 self.screen.blit(lap_text, (player_x, 32))
+
+    def _draw_result(self, model: GameModel) -> None:
+        """Affiche le resultat au-dessus du circuit fige."""
+        if model.race is None:
+            return
+
+        shade = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SRCALPHA)
+        shade.fill((0, 0, 0, 160))
+        self.screen.blit(shade, (0, 0))
+        panel = pygame.Rect(0, 0, 580, 220)
+        panel.center = (WINDOW_WIDTH // 2, WINDOW_HEIGHT // 2)
+        pygame.draw.rect(self.screen, COLOR_PANEL, panel, border_radius=12)
+        pygame.draw.rect(self.screen, COLOR_ACCENT, panel, 2, border_radius=12)
+
+        if model.race.is_draw:
+            result = "Egalite !"
+        else:
+            result = f"Le joueur {model.race.winner} gagne !"
+        lines = [
+            (result, COLOR_ACCENT),
+            (f"Course terminee : {model.race.total_laps} tours", COLOR_TEXT),
+            ("Entree ou Echap : retour au menu", COLOR_TEXT),
+        ]
+        for index, (text, color) in enumerate(lines):
+            surface = self.font.render(text, True, color)
+            center = (panel.centerx, panel.top + 55 + index * 55)
+            self.screen.blit(surface, surface.get_rect(center=center))
