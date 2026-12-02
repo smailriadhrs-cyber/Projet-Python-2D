@@ -76,11 +76,14 @@ class GameView:
             self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
 
     def _draw_racing(self, model: GameModel) -> None:
-        """Affiche le circuit et les voitures pendant la course."""
+        """Affiche le circuit, les traces de derapage et les voitures."""
         if model.circuit is None:
             return
 
         self.circuit_view.draw(self.screen, model.circuit)
+        for car in model.cars:
+            for mx, my, _ in car.drift_marks:
+                pygame.draw.circle(self.screen, (35, 35, 40), (int(mx), int(my)), 3)
 
         for car in model.cars:
             surf, rect = car.get_rotated_sprite()
