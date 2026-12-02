@@ -33,6 +33,13 @@ Développer en groupe un jeu de course de voitures en 2D pour deux joueurs sur u
 - **Échap** pendant une course ramène au menu en conservant la sélection.
 - **Échap** dans le menu ferme le jeu.
 
+## Commandes et affichage
+
+- **Joueur 1 rouge** : flèches haut/bas pour accélérer et freiner/reculer, gauche/droite pour tourner.
+- **Joueur 2 bleu** : **Z/S** pour accélérer et freiner/reculer, **Q/D** pour tourner.
+- Le menu présente les commandes. Pendant la course, les panneaux colorés indiquent les checkpoints et les tours terminés de chaque joueur.
+- Les polices sont incluses dans `assets/fonts/` avec leurs licences libres. Aucune installation de police n'est nécessaire ; la police de Pygame sert de secours si un fichier manque ou est illisible.
+
 ## Suivi des checkpoints
 
 - Les cases `C` reliées par un côté forment une seule zone de checkpoint. Les contacts en diagonale ne regroupent pas les zones.
@@ -62,5 +69,7 @@ L'IA a également aidé à concevoir et coder le regroupement des cases de check
 Pour le comptage des tours, l'IA a aidé à concevoir et coder la validation à l'arrivée, la remise à zéro des checkpoints et l'affichage, ainsi qu'à préparer les vérifications.
 
 L'IA a également aidé à ajouter le nombre de tours par circuit, la détection du gagnant ou d'une égalité, l'état de fin de course et l'écran de résultat, avec des vérifications automatisées.
+
+L'IA a ensuite aidé à revoir l'affichage du menu, des compteurs des joueurs et du résultat, à adapter les commandes et à intégrer les polices libres, avec vérification des rendus et de la navigation. Issam a également vérifié le résultat manuellement dans le jeu.
 
 Cette déclaration concerne uniquement les contributions d'Issam et ne décrit pas les pratiques des autres membres du groupe.
