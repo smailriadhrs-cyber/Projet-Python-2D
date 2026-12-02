@@ -85,8 +85,8 @@ class GameView:
         self._text("ENTRÉE   Lancer la course", self.font, COLOR_BG, play_rect.center)
 
         controls = [
-            ("JOUEUR 1", "Flèches du clavier", ("up", "down", "left", "right")),
-            ("JOUEUR 2", "Z Q S D", ("Z", "S", "Q", "D")),
+            ("JOUEUR 1", "Z Q S D  /  W A S D", ("Z", "S", "Q", "D")),
+            ("JOUEUR 2", "Flèches du clavier", ("up", "down", "left", "right")),
         ]
         actions = ("Accélérer", "Freiner / Reculer", "Tourner à gauche", "Tourner à droite")
         left = cx - MENU_PLAYER_CARD_WIDTH - MENU_PLAYER_CARD_GAP // 2
