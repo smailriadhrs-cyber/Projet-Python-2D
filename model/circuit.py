@@ -63,28 +63,40 @@ CIRCUIT_LAYOUTS: dict[str, list[str]] = {
 }
 
 
+CIRCUIT_LAPS: dict[str, int] = {
+    "Circuit 1 - Ovale": 3,
+    "Circuit 2 - Chicane": 3,
+    "Circuit 3 - Rallye Glace": 3,
+}
+
+
 class Circuit:
     """Représente un circuit de course sous forme d'une grille 2D de cases."""
 
-    def __init__(self, grid: list[list[RoadTile]], name: str = "Circuit"):
+    def __init__(self, grid: list[list[RoadTile]], name: str = "Circuit", total_laps: int = 3):
         """Initialise le circuit à partir d'une grille de cases.
 
         Args:
             grid: Matrice 2D [ligne][colonne] contenant les instances de RoadTile.
             name: Nom du circuit.
+            total_laps: Nombre de tours à terminer pour gagner, au moins un.
         """
+        if total_laps < 1:
+            raise ValueError("Le nombre de tours doit etre positif.")
+        self.total_laps = total_laps
         self.grid = grid
         self.name = name
         self.rows = len(grid)
         self.cols = len(grid[0]) if grid else 0
 
     @classmethod
-    def from_layout(cls, name: str, layout: list[str]) -> "Circuit":
+    def from_layout(cls, name: str, layout: list[str], total_laps: int = 3) -> "Circuit":
         """Construit un circuit à partir d'une carte textuelle.
 
         Args:
             name: Nom du circuit.
             layout: Liste de lignes de caractères définis dans SYMBOL_LEGEND.
+            total_laps: Nombre de tours à terminer pour gagner.
 
         Returns:
             Une instance de Circuit correspondant à la carte.
@@ -96,7 +108,7 @@ class Circuit:
                 terrain, block = SYMBOL_LEGEND.get(symbol, ("void", None))
                 row.append(RoadTile(col=col_idx, row=row_idx, terrain=terrain, block=block))
             grid.append(row)
-        return cls(grid=grid, name=name)
+        return cls(grid=grid, name=name, total_laps=total_laps)
 
     @classmethod
     def get_available_circuits(cls) -> list[str]:
@@ -115,7 +127,7 @@ class Circuit:
         """
         if name not in CIRCUIT_LAYOUTS:
             raise ValueError(f"Circuit inconnu : {name}")
-        return cls.from_layout(name, CIRCUIT_LAYOUTS[name])
+        return cls.from_layout(name, CIRCUIT_LAYOUTS[name], CIRCUIT_LAPS[name])
 
     def get_tile(self, col: int, row: int) -> RoadTile:
         """Retourne la case aux coordonnées données, ou une case vide hors limites."""

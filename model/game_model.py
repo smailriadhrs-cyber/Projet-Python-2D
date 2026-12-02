@@ -65,3 +65,6 @@ class GameModel:
                 car.apply_boost()
 
             car.update_position(tile)
+
+        if self.race.check_race_end():
+            self.state = GameState.FINISHED

@@ -26,6 +26,7 @@ COLOR_CAR_P2 = (40, 120, 230)
 class GameState:
     MENU = "menu"
     RACING = "racing"
+    FINISHED = "finished"
 
 
 # --- Couleurs UI ---

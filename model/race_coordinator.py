@@ -4,7 +4,7 @@ from model.road_tile import RoadTile
 
 
 class RaceCoordinator:
-    """Suit les checkpoints et les tours termines de chaque joueur."""
+    """Suit les checkpoints, les tours et le resultat de la course."""
 
     def __init__(self, circuit: Circuit):
         """Regroupe les cases C reliees par un cote en une seule zone."""
@@ -13,6 +13,9 @@ class RaceCoordinator:
         self.visited_checkpoints: dict[int, set[int]] = {1: set(), 2: set()}
         self.completed_laps: dict[int, int] = {1: 0, 2: 0}
         self.was_on_finish: dict[int, bool] = {1: False, 2: False}
+        self.total_laps: int = circuit.total_laps
+        self.winner: int | None = None
+        self.is_draw: bool = False
 
         tiles = circuit.get_tiles_by_block("checkpoint")
         positions = {(tile.col, tile.row) for tile in tiles}
@@ -44,6 +47,8 @@ class RaceCoordinator:
 
     def record_checkpoint(self, player_id: int, tile: RoadTile) -> None:
         """Memorise la zone traversee sans compter les passages repetes."""
+        if self.winner is not None or self.is_draw:
+            return
         checkpoint_id = self.get_checkpoint_id(tile)
         if checkpoint_id is not None:
             self.visited_checkpoints[player_id].add(checkpoint_id)
@@ -54,6 +59,8 @@ class RaceCoordinator:
 
     def update_finish(self, player_id: int, tile: RoadTile) -> bool:
         """Observe chaque case et renvoie True si l'entree sur l'arrivee valide un tour."""
+        if self.winner is not None or self.is_draw:
+            return False
         on_finish = tile.is_finish()
         entering_finish = on_finish and not self.was_on_finish[player_id]
         self.was_on_finish[player_id] = on_finish
@@ -70,3 +77,20 @@ class RaceCoordinator:
     def get_completed_laps(self, player_id: int) -> int:
         """Retourne le nombre de tours termines par ce joueur."""
         return self.completed_laps[player_id]
+
+    def check_race_end(self) -> bool:
+        """Determine le resultat apres la mise a jour des deux joueurs."""
+        if self.winner is not None or self.is_draw:
+            return True
+
+        finished_players = [
+            player_id for player_id, laps in self.completed_laps.items()
+            if laps >= self.total_laps
+        ]
+        if len(finished_players) == 2:
+            # Une arrivee dans la meme mise a jour ne favorise aucun joueur.
+            self.is_draw = True
+        elif len(finished_players) == 1:
+            self.winner = finished_players[0]
+
+        return bool(finished_players)
