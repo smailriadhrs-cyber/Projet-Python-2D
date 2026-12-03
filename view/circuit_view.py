@@ -11,13 +11,20 @@ TERRAIN_COLORS: dict[str, tuple[int, int, int]] = {
     "void": COLOR_BG,
 }
 
+BOOST_ANGLES: dict[str, int] = {
+    "right": 0,
+    "up": 90,
+    "left": 180,
+    "down": -90,
+}
+
 
 class CircuitView:
     """Gère le rendu graphique détaillé d'un circuit et de ses cases avec Pygame."""
 
     def __init__(self):
         """Initialise le cache des sprites et la police pour les marqueurs de blocs."""
-        self._sprite_cache: dict[tuple[str, str | None, int], pygame.Surface] = {}
+        self._sprite_cache: dict[tuple[str, str | None, str, int], pygame.Surface] = {}
         self._font_cache: dict[int, pygame.font.Font] = {}
 
     def _get_font(self, size: int) -> pygame.font.Font:
@@ -85,7 +92,13 @@ class CircuitView:
         border_color = tuple(max(0, c - 18) for c in color)
         pygame.draw.rect(surface, border_color, surface.get_rect(), 1)
 
-    def _draw_block_overlay(self, surface: pygame.Surface, block: str | None, tile_size: int) -> None:
+    def _draw_block_overlay(
+        self,
+        surface: pygame.Surface,
+        block: str | None,
+        tile_size: int,
+        direction: str = "right",
+    ) -> None:
         """Dessine le marqueur visuel d'un bloc spécial par-dessus le terrain."""
         if block is None:
             return
@@ -100,11 +113,12 @@ class CircuitView:
             pygame.draw.rect(surface, (200, 200, 200), surface.get_rect(), 1)
 
         elif block == "boost":
-            # Pad lumineux avec doubles chevrons
+            # Pad lumineux avec doubles chevrons orientés selon direction
+            overlay = pygame.Surface((tile_size, tile_size), pygame.SRCALPHA)
             margin = max(4, tile_size // 10)
             pad_rect = pygame.Rect(margin, margin, tile_size - 2 * margin, tile_size - 2 * margin)
-            pygame.draw.rect(surface, (45, 45, 55), pad_rect, border_radius=8)
-            pygame.draw.rect(surface, (255, 185, 0), pad_rect, width=2, border_radius=8)
+            pygame.draw.rect(overlay, (45, 45, 55), pad_rect, border_radius=8)
+            pygame.draw.rect(overlay, (255, 185, 0), pad_rect, width=2, border_radius=8)
 
             cy = tile_size // 2
             for offset_x, col in ((0.28, (255, 140, 0)), (0.52, (255, 225, 40))):
@@ -112,7 +126,12 @@ class CircuitView:
                 x1 = int(tile_size * (offset_x + 0.18))
                 y_top = int(tile_size * 0.26)
                 y_bot = int(tile_size * 0.74)
-                pygame.draw.lines(surface, col, False, [(x0, y_top), (x1, cy), (x0, y_bot)], 4)
+                pygame.draw.lines(overlay, col, False, [(x0, y_top), (x1, cy), (x0, y_bot)], 4)
+
+            angle = BOOST_ANGLES.get(direction, 0)
+            if angle != 0:
+                overlay = pygame.transform.rotate(overlay, angle)
+            surface.blit(overlay, (0, 0))
 
         elif block == "checkpoint":
             # Cadre cyan + marqueur "C"
@@ -129,7 +148,6 @@ class CircuitView:
             color = (235, 75, 75) if is_p1 else (75, 145, 250)
             text = "1" if is_p1 else "2"
 
-            # Ligne de grille façon F1 (U ouvert)
             rect = pygame.Rect(margin, margin, tile_size - 2 * margin, tile_size - 2 * margin)
             pygame.draw.rect(surface, color, rect, width=3, border_radius=4)
             label = self._get_font(tile_size // 2).render(text, True, color)
@@ -137,11 +155,11 @@ class CircuitView:
 
     def _get_tile_sprite(self, tile: RoadTile, tile_size: int = TILE_SIZE) -> pygame.Surface:
         """Retourne la surface Pygame associée à une case (avec mise en cache)."""
-        key = (tile.terrain, tile.block, tile_size)
+        key = (tile.terrain, tile.block, tile.direction, tile_size)
         if key not in self._sprite_cache:
             surface = pygame.Surface((tile_size, tile_size))
             self._draw_terrain_texture(surface, tile.terrain, tile_size)
-            self._draw_block_overlay(surface, tile.block, tile_size)
+            self._draw_block_overlay(surface, tile.block, tile_size, tile.direction)
             self._sprite_cache[key] = surface
         return self._sprite_cache[key]
 

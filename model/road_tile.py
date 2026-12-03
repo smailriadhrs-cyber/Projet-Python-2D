@@ -35,11 +35,25 @@ VALID_BLOCKS: set[str | None] = {
     "boost",
 }
 
+VALID_DIRECTIONS: set[str] = {
+    "right",
+    "left",
+    "up",
+    "down",
+}
+
 
 class RoadTile:
     """Représente une case logique de la grille d'un circuit avec terrain et bloc éventuel."""
 
-    def __init__(self, col: int, row: int, terrain: str = "road", block: str | None = None):
+    def __init__(
+        self,
+        col: int,
+        row: int,
+        terrain: str = "road",
+        block: str | None = None,
+        direction: str = "right",
+    ):
         """Initialise une case à sa position (colonne, ligne) et charge ses propriétés.
 
         Args:
@@ -47,19 +61,23 @@ class RoadTile:
             row: Indice de ligne de la case.
             terrain: Type de terrain ('road', 'grass', 'dirt', 'ice', 'void').
             block: Bloc spécial posé sur la case ('start_1', 'start_2', 'checkpoint', 'finish', 'boost' ou None).
+            direction: Orientation du bloc spécial ('right', 'left', 'up', 'down').
 
         Raises:
-            ValueError: Si le type de terrain ou de bloc n'est pas reconnu.
+            ValueError: Si le type de terrain, de bloc ou de direction n'est pas reconnu.
         """
         if terrain not in TERRAIN_PROPERTIES:
             raise ValueError(f"Type de terrain inconnu : {terrain}")
         if block not in VALID_BLOCKS:
             raise ValueError(f"Type de bloc inconnu : {block}")
+        if direction not in VALID_DIRECTIONS:
+            raise ValueError(f"Direction inconnue : {direction}")
 
         self.col = col
         self.row = row
         self.terrain = terrain
         self.block = block
+        self.direction = direction
 
         props = TERRAIN_PROPERTIES[terrain]
         self.traction: float = props["traction"]

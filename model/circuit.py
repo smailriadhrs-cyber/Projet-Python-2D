@@ -1,30 +1,35 @@
 from model.road_tile import RoadTile
 from constants import TILE_SIZE
 
-# Légende des symboles : chaque lettre associe (terrain, bloc)
+# Légende des symboles : chaque lettre associe (terrain, bloc, direction)
 # Terrains : R = Route, G = Herbe, D = Terre, I = Glace, V = Vide
-# Blocs (posés sur de la route) : 1 = Départ J1, 2 = Départ J2, C = Checkpoint, L = Arrivée, B = Boost
-SYMBOL_LEGEND: dict[str, tuple[str, str | None]] = {
-    "R": ("road", None),
-    "G": ("grass", None),
-    "D": ("dirt", None),
-    "I": ("ice", None),
-    "V": ("void", None),
-    "1": ("road", "start_1"),
-    "2": ("road", "start_2"),
-    "C": ("road", "checkpoint"),
-    "L": ("road", "finish"),
-    "B": ("road", "boost"),
+# Blocs (posés sur de la route) : 1 = Départ J1, 2 = Départ J2, C = Checkpoint, L = Arrivée
+# Boosts : B ou > = droite, < = gauche, ^ = haut, v (minuscule) = bas
+SYMBOL_LEGEND: dict[str, tuple[str, str | None, str]] = {
+    "R": ("road", None, "right"),
+    "G": ("grass", None, "right"),
+    "D": ("dirt", None, "right"),
+    "I": ("ice", None, "right"),
+    "V": ("void", None, "right"),
+    "1": ("road", "start_1", "right"),
+    "2": ("road", "start_2", "right"),
+    "C": ("road", "checkpoint", "right"),
+    "L": ("road", "finish", "right"),
+    "B": ("road", "boost", "right"),
+    ">": ("road", "boost", "right"),
+    "<": ("road", "boost", "left"),
+    "^": ("road", "boost", "up"),
+    "v": ("road", "boost", "down"),
 }
 
 CIRCUIT_LAYOUTS: dict[str, list[str]] = {
     "Circuit 1 - Ovale": [
         "VVVVVVVVVVVVVVVV",
-        "VRRRRRRCCRRRRBBV",
-        "VRRRRRRCCRRRRRRV",
-        "VRRRGGGGGGGGRRRV",
-        "VCRRGVVVVVVGRRCV",
-        "VCRRGVVVVVVGRRCV",
+        "VRRRRRCCRRRRRRRV",
+        "VRRRRRCCRRRRRRRV",
+        "VRRRGGGGGGGGvvvV",
+        "VRRRGVVVVVVGRRRV",
+        "VCCCGVVVVVVGCCCV",
         "VRRRGVVVVVVGRRRV",
         "VRRRGVVVVVVGRRRV",
         "VRRRGGGGGGGGRRRV",
@@ -34,34 +39,33 @@ CIRCUIT_LAYOUTS: dict[str, list[str]] = {
     ],
     "Circuit 2 - Chicane": [
         "VVVVVVVVVVVVVVVV",
-        "VRRRRCCVVIIIIRRV",
-        "VRRRRCCVVIIIIRRV",
+        "VRRRRRRVVIIIIRRV",
+        "VRRRRRRVVIIIIRRV",
         "VRRGGRRVVRRGGRRV",
-        "VCRGGRRRRRRGGRRV",
-        "VCRGGRRRRRRGGRRV",
-        "VRRGGVVVVVVGGRCV",
-        "VRRGGVVVVVVGGRCV",
+        "VRRGGRRCCRRGGRRV",
+        "VRRGGRRCCRRGGRRV",
+        "VCCGGVVVVVVGGCCV",
         "VRRGGVVVVVVGGRRV",
-        "VBRR1LDDDDDDRRRV",
-        "VBRR2LDDDDDDRRRV",
+        "V^^GGVVVVVVGGRRV",
+        "VRRR1LDDDDDDRRRV",
+        "VRRR2LDDDDDDRRRV",
         "VVVVVVVVVVVVVVVV",
     ],
     "Circuit 3 - Rallye Glace": [
         "VVVVVVVVVVVVVVVV",
-        "VRRRRIIIICCBBRRV",
-        "VRRRRIIIICCBBRRV",
+        "VRRRRIIIICCRRRRV",
+        "VRRRRIIIICCRRRRV",
         "VRRGGGGGGGGGGRRV",
         "VCCGVVVVVVVVGRRV",
         "VRRGVVVDDDDDDRRV",
         "VRRGVVVDDDDDDRRV",
-        "VRRGVVVDDGGGGGVV",
-        "VRRGVVVCCGVVVVVV",
+        "V^^GVVVDDGGGGGVV",
+        "V^^GVVVCCGVVVVVV",
         "VRR1LRRRRGVVVVVV",
         "VRR2LRRRRGVVVVVV",
         "VVVVVVVVVVVVVVVV",
     ],
 }
-
 
 CIRCUIT_LAPS: dict[str, int] = {
     "Circuit 1 - Ovale": 3,
@@ -105,8 +109,16 @@ class Circuit:
         for row_idx, line in enumerate(layout):
             row: list[RoadTile] = []
             for col_idx, symbol in enumerate(line):
-                terrain, block = SYMBOL_LEGEND.get(symbol, ("void", None))
-                row.append(RoadTile(col=col_idx, row=row_idx, terrain=terrain, block=block))
+                terrain, block, direction = SYMBOL_LEGEND.get(symbol, ("void", None, "right"))
+                row.append(
+                    RoadTile(
+                        col=col_idx,
+                        row=row_idx,
+                        terrain=terrain,
+                        block=block,
+                        direction=direction,
+                    )
+                )
             grid.append(row)
         return cls(grid=grid, name=name, total_laps=total_laps)
 
