@@ -18,6 +18,8 @@ BOOST_ANGLES: dict[str, int] = {
     "down": -90,
 }
 
+TRACK_TERRAINS: set[str] = {"road", "dirt", "ice"}
+
 
 class CircuitView:
     """Gère le rendu graphique détaillé d'un circuit et de ses cases avec Pygame."""
@@ -153,6 +155,112 @@ class CircuitView:
             label = self._get_font(tile_size // 2).render(text, True, color)
             surface.blit(label, label.get_rect(center=(tile_size // 2, tile_size // 2)))
 
+    def _draw_curb_edge(
+        self,
+        screen: pygame.Surface,
+        x: int,
+        y: int,
+        side: str,
+        tile_size: int,
+        thickness: int = 4,
+    ) -> None:
+        """Dessine une bordure rouge/blanche (vibreur) le long d'un bord de case."""
+        segments = 4
+        seg_len = tile_size // segments
+        for i in range(segments):
+            color = (225, 50, 50) if i % 2 == 0 else (245, 245, 245)
+            length = seg_len if i < segments - 1 else tile_size - i * seg_len
+            if side == "top":
+                rect = (x + i * seg_len, y, length, thickness)
+            elif side == "bottom":
+                rect = (x + i * seg_len, y + tile_size - thickness, length, thickness)
+            elif side == "left":
+                rect = (x, y + i * seg_len, thickness, length)
+            else:
+                rect = (x + tile_size - thickness, y + i * seg_len, thickness, length)
+            pygame.draw.rect(screen, color, rect)
+
+    def _draw_solid_edge(
+        self,
+        screen: pygame.Surface,
+        x: int,
+        y: int,
+        side: str,
+        tile_size: int,
+        color: tuple[int, int, int] = (240, 240, 240),
+        thickness: int = 3,
+    ) -> None:
+        """Dessine un trait continu le long d'un bord de case."""
+        if side == "top":
+            rect = (x, y, tile_size, thickness)
+        elif side == "bottom":
+            rect = (x, y + tile_size - thickness, tile_size, thickness)
+        elif side == "left":
+            rect = (x, y, thickness, tile_size)
+        else:
+            rect = (x + tile_size - thickness, y, thickness, tile_size)
+        pygame.draw.rect(screen, color, rect)
+
+    def _draw_dashed_shared_edge(
+        self,
+        screen: pygame.Surface,
+        x: int,
+        y: int,
+        side: str,
+        tile_size: int,
+        color: tuple[int, int, int] = (230, 230, 235),
+        thickness: int = 2,
+    ) -> None:
+        """Dessine un trait en pointillés sur la frontière entre deux surfaces de piste."""
+        dash_len = 8
+        step = 16
+        for offset in range(4, tile_size - 4, step):
+            seg = min(dash_len, tile_size - offset)
+            if side == "bottom":
+                rect = (x + offset, y + tile_size - thickness // 2, seg, thickness)
+            else:
+                rect = (x + tile_size - thickness // 2, y + offset, thickness, seg)
+            pygame.draw.rect(screen, color, rect)
+
+    def _draw_terrain_borders(
+        self,
+        screen: pygame.Surface,
+        circuit: Circuit,
+        tile: RoadTile,
+        col_idx: int,
+        row_idx: int,
+        tile_size: int,
+    ) -> None:
+        """Dessine les traits de séparation entre les terrains différents."""
+        if tile.terrain == "void":
+            return
+
+        x = col_idx * tile_size
+        y = row_idx * tile_size
+        neighbors = (
+            ("top", circuit.get_tile(col_idx, row_idx - 1)),
+            ("bottom", circuit.get_tile(col_idx, row_idx + 1)),
+            ("left", circuit.get_tile(col_idx - 1, row_idx)),
+            ("right", circuit.get_tile(col_idx + 1, row_idx)),
+        )
+
+        for side, neighbor in neighbors:
+            if neighbor.terrain == tile.terrain:
+                continue
+
+            if neighbor.terrain == "void":
+                self._draw_curb_edge(screen, x, y, side, tile_size)
+            elif tile.terrain in TRACK_TERRAINS and neighbor.terrain == "grass":
+                self._draw_solid_edge(screen, x, y, side, tile_size)
+            elif (
+                side in ("right", "bottom")
+                and tile.terrain in TRACK_TERRAINS
+                and neighbor.terrain in TRACK_TERRAINS
+                and tile.block != "finish"
+                and neighbor.block != "finish"
+            ):
+                self._draw_dashed_shared_edge(screen, x, y, side, tile_size)
+
     def _get_tile_sprite(self, tile: RoadTile, tile_size: int = TILE_SIZE) -> pygame.Surface:
         """Retourne la surface Pygame associée à une case (avec mise en cache)."""
         key = (tile.terrain, tile.block, tile.direction, tile_size)
@@ -164,8 +272,12 @@ class CircuitView:
         return self._sprite_cache[key]
 
     def draw(self, screen: pygame.Surface, circuit: Circuit) -> None:
-        """Dessine l'ensemble des cases du circuit sur l'écran."""
+        """Dessine l'ensemble des cases du circuit puis les bordures entre terrains."""
         for row_idx, row in enumerate(circuit.grid):
             for col_idx, tile in enumerate(row):
                 sprite = self._get_tile_sprite(tile, TILE_SIZE)
                 screen.blit(sprite, (col_idx * TILE_SIZE, row_idx * TILE_SIZE))
+
+        for row_idx, row in enumerate(circuit.grid):
+            for col_idx, tile in enumerate(row):
+                self._draw_terrain_borders(screen, circuit, tile, col_idx, row_idx, TILE_SIZE)
