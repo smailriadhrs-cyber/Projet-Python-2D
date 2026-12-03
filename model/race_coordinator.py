@@ -12,6 +12,9 @@ class RaceCoordinator:
         self.checkpoint_count: int = 0
         self.visited_checkpoints: dict[int, set[int]] = {1: set(), 2: set()}
         self.completed_laps: dict[int, int] = {1: 0, 2: 0}
+        self.elapsed_ms = 0
+        self.lap_start_ms = {1: 0, 2: 0}
+        self.last_lap_ms: dict[int, int | None] = {1: None, 2: None}
         self.was_on_finish: dict[int, bool] = {1: False, 2: False}
         self.total_laps: int = circuit.total_laps
         self.winner: int | None = None
@@ -70,6 +73,8 @@ class RaceCoordinator:
         if self.checkpoint_count == 0 or self.get_visited_count(player_id) != self.checkpoint_count:
             return False
 
+        self.last_lap_ms[player_id] = self.current_lap_ms(player_id)
+        self.lap_start_ms[player_id] = self.elapsed_ms
         self.completed_laps[player_id] += 1
         self.visited_checkpoints[player_id].clear()
         return True
@@ -77,6 +82,10 @@ class RaceCoordinator:
     def get_completed_laps(self, player_id: int) -> int:
         """Retourne le nombre de tours termines par ce joueur."""
         return self.completed_laps[player_id]
+
+    def current_lap_ms(self, player_id: int) -> int:
+        """Temps depuis le dernier tour valide de ce joueur, ou depuis GO."""
+        return self.elapsed_ms - self.lap_start_ms[player_id]
 
     def check_race_end(self) -> bool:
         """Determine le resultat apres la mise a jour des deux joueurs."""

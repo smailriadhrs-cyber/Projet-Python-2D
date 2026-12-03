@@ -58,7 +58,8 @@ Développer en groupe un jeu de course de voitures en 2D pour deux joueurs sur u
 
 - Le premier joueur qui termine le nombre de tours requis gagne. Les commandes de conduite et la physique cessent d'évoluer à la fin de la course.
 - Un panneau affiche le gagnant. Si les deux joueurs terminent dans la même mise à jour, le jeu annonce une égalité.
-- **Entrée** ou **Échap** ramène au menu. Relancer une course réinitialise les tours, les checkpoints et le résultat.
+- Sur l’écran de résultat, **R** relance directement le même circuit : les voitures reviennent au départ, les compteurs et les chronos repartent de zéro et le décompte recommence à **3**.
+- **Échap** ou **Entrée** ramène au menu en conservant le circuit sélectionné.
 
 ## Utilisation de l'IA — contribution d'Issam
 
