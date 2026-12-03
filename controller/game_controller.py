@@ -41,14 +41,21 @@ class GameController:
         if state == GameState.MENU:
             self.handle_menu_key(key)
         elif state == GameState.RACING and key == pygame.K_ESCAPE:
-            self.model.state = GameState.MENU
-        elif state == GameState.FINISHED and key in (pygame.K_ESCAPE, pygame.K_RETURN):
-            self.model.state = GameState.MENU
+            self.model.return_to_menu()
+        elif state == GameState.FINISHED:
+            if key == pygame.K_r:
+                self.start_race()
+            elif key in (pygame.K_ESCAPE, pygame.K_RETURN):
+                self.model.return_to_menu()
+
+    def start_race(self) -> None:
+        """Replace les joueurs au départ du circuit sélectionné et relance le décompte."""
+        self.model.load_circuit()
+        self.model.begin_start(pygame.time.get_ticks())
 
     def handle_menu_key(self, key: int) -> None:
         if key == pygame.K_RETURN:
-            self.model.load_circuit()
-            self.model.state = GameState.RACING
+            self.start_race()
         elif key == pygame.K_ESCAPE:
             self.quit()
         elif key == pygame.K_LEFT:
@@ -59,6 +66,10 @@ class GameController:
     def update(self) -> None:
         """Lit les commandes des deux joueurs et met a jour le modele."""
         if self.model.state != GameState.RACING:
+            return
+
+        self.model.update_start(pygame.time.get_ticks())
+        if self.model.waiting_for_go:
             return
 
         players_inputs = self.input_handler.get_inputs()
