@@ -1,12 +1,12 @@
 import pygame
 import sys
-from constants import (
+from projet_2d.constants import (
     WINDOW_WIDTH, WINDOW_HEIGHT, FPS,
     GameState
 )
-from model.game_model import GameModel
-from view.game_view import GameView
-from controller.input_handler import InputHandler
+from projet_2d.model.game_model import GameModel
+from projet_2d.view.game_view import GameView
+from projet_2d.controller.input_handler import InputHandler
 
 
 class GameController:

@@ -1,6 +1,6 @@
 import pygame
 import math
-from constants import (
+from projet_2d.constants import (
     CAR_ACCELERATION, CAR_BRAKE, CAR_MAX_SPEED, CAR_MAX_REVERSE_SPEED,
     CAR_TURN_SPEED, CAR_AIR_FRICTION, CAR_GRIP_FACTOR,
     CAR_DRIFT_FRICTION_FACTOR, CAR_DRIFT_SLOWDOWN_FACTOR,
@@ -8,7 +8,7 @@ from constants import (
     CAR_COLLISION_RADIUS, CAR_BOUNCE,
     CAR_WIDTH, CAR_HEIGHT, TILE_SIZE
 )
-from model.road_tile import RoadTile
+from projet_2d.model.road_tile import RoadTile
 
 class Car:
     """Represente une voiture, sa physique 2D (avec drift) et son affichage."""

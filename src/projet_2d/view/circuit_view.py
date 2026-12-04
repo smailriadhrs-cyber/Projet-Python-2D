@@ -1,7 +1,7 @@
 import pygame
-from constants import TILE_SIZE, COLOR_BG
-from model.circuit import Circuit
-from model.road_tile import RoadTile
+from projet_2d.constants import TILE_SIZE, COLOR_BG
+from projet_2d.model.circuit import Circuit
+from projet_2d.model.road_tile import RoadTile
 
 TERRAIN_COLORS: dict[str, tuple[int, int, int]] = {
     "road": (70, 72, 82),
