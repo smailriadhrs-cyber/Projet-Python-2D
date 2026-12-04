@@ -1,5 +1,5 @@
-from model.road_tile import RoadTile
-from constants import TILE_SIZE
+from projet_2d.model.road_tile import RoadTile
+from projet_2d.constants import TILE_SIZE
 
 # Légende des symboles : chaque lettre associe (terrain, bloc, direction)
 # Terrains : R = Route, G = Herbe, D = Terre, I = Glace, V = Vide

@@ -39,7 +39,15 @@ Développer en groupe un jeu de course de voitures en 2D pour deux joueurs sur u
 - **Joueur 2 bleu** : **Z/S** pour accélérer et freiner/reculer, **Q/D** pour tourner.
 - Le menu présente les commandes. Pendant la course, les panneaux colorés indiquent les checkpoints et les tours terminés de chaque joueur.
 - Les polices sont incluses dans `assets/fonts/` avec leurs licences libres. Aucune installation de police n'est nécessaire ; la police de Pygame sert de secours si un fichier manque ou est illisible.
+## Physique des voitures, dérapage et effets visuels
 
+La dynamique des véhicules est implémentée dans `model/car.py` (constantes réglables dans `constants.py`) et reliée aux entrées clavier dans `controller/input_handler.py` et `controller/game_controller.py`.
+
+- **Déplacement 2D et vitesse vectorielle** : chaque voiture possède un vecteur vitesse `(vx, vy)` et une orientation `angle`. L'accélération et le freinage/marche arrière tiennent compte de la `traction` du terrain courant, avec une vitesse maximale avant/arrière et des frottements de l'air proportionnels à la vitesse qui ralentissent naturellement le véhicule lorsqu'aucune touche n'est maintenue. Le sens de braquage s'inverse en marche arrière et la voiture ne pivote pas à l'arrêt.
+- **Dérapage (drift) automatique** : à chaque frame, la vitesse est décomposée sur l'axe avant et l'axe latéral de la voiture afin de calculer l'angle de dérive en degrés. Lorsque cet angle dépasse le seuil `drift_threshold` du terrain à vitesse suffisante, la voiture passe en état de dérapage et sa glissade latérale diminue selon `drift_friction` (accroche rapide sur route, glisse prolongée sur terre et sur glace).
+- **Interactions avec les blocs** : passer sur un bloc `boost` applique une accélération supplémentaire au-delà de la vitesse maximale normale. Tomber sur du `void` téléporte la voiture au dernier checkpoint enregistré (ou au départ) avec une vitesse nulle.
+- **Collisions entre voitures** : une détection circulaire (`resolve_collision`) empêche les deux voitures de se superposer et applique un rebond élastique en fonction de leur vitesse relative.
+- **Rendu des voitures et effets** : chaque voiture est dessinée procéduralement selon la couleur du joueur (roues, carrosserie, bande de course, vitres, phares et aileron). Des traces de pneus temporaires apparaissent derrière les roues arrière pendant un dérapage, les feux stop s'allument lors du freinage et une flamme s'affiche à l'arrière pendant un boost.
 ## Suivi des checkpoints
 
 - Les cases `C` reliées par un côté forment une seule zone de checkpoint. Les contacts en diagonale ne regroupent pas les zones.
@@ -74,3 +82,12 @@ L'IA a également aidé à ajouter le nombre de tours par circuit, la détection
 L'IA a ensuite aidé à revoir l'affichage du menu, des compteurs des joueurs et du résultat, à adapter les commandes et à intégrer les polices libres, avec vérification des rendus et de la navigation. Issam a également vérifié le résultat manuellement dans le jeu.
 
 Cette déclaration concerne uniquement les contributions d'Issam et ne décrit pas les pratiques des autres membres du groupe.
+## Utilisation de l'IA — contribution de [Ton prénom]
+
+Pour la partie physique des voitures, gestion des deux joueurs et effets visuels, [Ton prénom] a utilisé une IA afin de mieux comprendre l'énoncé du projet, l'architecture MVC du squelette de départ ainsi que les commandes et le fonctionnement de Git (branches, commits, push, pull et résolution de conflits de fusion).
+
+L'IA a également aidé à concevoir et coder progressivement les fonctionnalités suivantes : freinage et marche arrière, déplacement 2D et frottements de l'air, système de dérapage automatique adapté aux propriétés des terrains, passage en mode deux joueurs sur un clavier, réactions aux blocs (boost et réapparition après chute dans le vide), collisions élastiques entre voitures, amélioration du sprite des véhicules et effets visuels (traces de dérapage, feux stop et flamme de boost), ainsi que les docstrings associées et la rédaction de cette section du README.
+
+Chaque étape a été intégrée séparément, testée manuellement dans le jeu (`py main.py`), déboguée (notamment sur la gestion des vitesses et l'adaptation aux données des terrains) et ajustée au niveau des constantes de conduite par Riadh.
+
+Cette déclaration concerne uniquement les contributions de Riadh et ne décrit pas les pratiques des autres membres du groupe.

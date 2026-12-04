@@ -1,5 +1,5 @@
 import pygame
-from controller.game_controller import GameController
+from projet_2d.controller.game_controller import GameController
 
 
 def main():
