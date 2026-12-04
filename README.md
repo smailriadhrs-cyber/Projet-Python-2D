@@ -1,4 +1,30 @@
+# Course 2D
+
+Jeu de course Python/Pygame pour deux joueurs sur le même clavier, inspiré de Trackmania et de Mario Kart. Pour gagner, il faut valider tous les checkpoints à chaque tour et terminer le nombre de tours prévu par le circuit.
+
+## Installer et lancer le jeu sous Windows
+
+Prérequis : Git et Python 3.12 avec le lanceur Windows `py`. La version de Pygame utilisée pour les essais est la 2.6.1.
+
+Dans PowerShell, pour récupérer le projet et installer ses dépendances la première fois :
+
+```powershell
+git clone https://github.com/smailriadhrs-cyber/Projet-Python-2D.git
+cd Projet-Python-2D
+py -3.12 -m venv .venv312
+.\.venv312\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Pour jouer, exécuter ces commandes depuis la racine du dépôt :
+
+```powershell
+cd src
+..\.venv312\Scripts\python.exe -m projet_2d.main
+```
+
 ## Circuits, terrains et blocs
+
+Les chemins des modules Python ci-dessous sont relatifs à `src/projet_2d/`.
 
 Les circuits sont représentés par des grilles 2D de 16×12 cases (`model/circuit.py`, `model/road_tile.py`) avec rendu procédural mis en cache (`view/circuit_view.py`).
 
@@ -22,9 +48,6 @@ Les circuits sont représentés par des grilles 2D de 16×12 cases (`model/circu
 - `C` : checkpoints (`checkpoint`).
 - `B` : dalles de boost (`boost`, `is_boost_at_pixel()`).
 
-# Projet-Python-2D
-Développer en groupe un jeu de course de voitures en 2D pour deux joueurs sur un même clavier, combinant la physique de dérapage de Trackmania et les objets/bonus de Mario Kart.
-
 ## Sélection du circuit et navigation
 
 - Au démarrage, le menu sélectionne **Circuit 1 - Ovale**.
@@ -35,9 +58,10 @@ Développer en groupe un jeu de course de voitures en 2D pour deux joueurs sur u
 
 ## Commandes et affichage
 
-- **Joueur 1 rouge** : flèches haut/bas pour accélérer et freiner/reculer, gauche/droite pour tourner.
-- **Joueur 2 bleu** : **Z/S** pour accélérer et freiner/reculer, **Q/D** pour tourner.
-- Le menu présente les commandes. Pendant la course, les panneaux colorés indiquent les checkpoints et les tours terminés de chaque joueur.
+- **Joueur 1 rouge** : **Z ou W** pour accélérer, **S** pour freiner ou reculer, **Q ou A** pour tourner à gauche et **D** pour tourner à droite.
+- **Joueur 2 bleu** : flèche **haut** pour accélérer, **bas** pour freiner ou reculer, **gauche** et **droite** pour tourner.
+- Les voitures restent immobiles pendant **3, 2, 1**. Au **GO!**, les commandes deviennent actives et les chronomètres démarrent.
+- Le panneau de chaque joueur présente **PASSAGES**, **TOURS** et **CHRONO** côte à côte. À chaque tour validé, un damier accompagne brièvement le temps du tour terminé.
 - Les polices sont incluses dans `assets/fonts/` avec leurs licences libres. Aucune installation de police n'est nécessaire ; la police de Pygame sert de secours si un fichier manque ou est illisible.
 ## Physique des voitures, dérapage et effets visuels
 
@@ -59,13 +83,13 @@ La dynamique des véhicules est implémentée dans `model/car.py` (constantes r�
 - Chaque joueur commence avec zéro tour terminé. Entrer sur une case d'arrivée `L` valide un tour seulement si toutes les zones de checkpoint ont été traversées.
 - Un tour validé remet les checkpoints de ce joueur à zéro pour le tour suivant, sans modifier ceux de l'autre joueur.
 - Rester sur l'arrivée ou passer entre ses cases voisines ne compte pas plusieurs tours. Un passage avec des checkpoints manquants ne compte aucun tour et conserve les validations déjà acquises.
-- Les tours terminés sont affichés sous les checkpoints. Une nouvelle course remet les deux suivis à zéro.
+- Après un tour validé, une chute ramène la voiture à la ligne d’arrivée jusqu’au prochain checkpoint. Une nouvelle course remet les deux suivis à zéro.
 - Chaque circuit demande actuellement **3 tours**, réglables dans `CIRCUIT_LAPS` dans `model/circuit.py`. Ce nombre est un choix de conception.
 
 ## Fin de course
 
 - Le premier joueur qui termine le nombre de tours requis gagne. Les commandes de conduite et la physique cessent d'évoluer à la fin de la course.
-- Un panneau affiche le gagnant. Si les deux joueurs terminent dans la même mise à jour, le jeu annonce une égalité.
+- Le panneau de résultat affiche le gagnant et son temps total depuis le GO. Si les deux joueurs terminent dans la même mise à jour, le jeu annonce une égalité.
 - Sur l’écran de résultat, **R** relance directement le même circuit : les voitures reviennent au départ, les compteurs et les chronos repartent de zéro et le décompte recommence à **3**.
 - **Échap** ou **Entrée** ramène au menu en conservant le circuit sélectionné.
 
@@ -80,6 +104,8 @@ Pour le comptage des tours, l'IA a aidé à concevoir et coder la validation à 
 L'IA a également aidé à ajouter le nombre de tours par circuit, la détection du gagnant ou d'une égalité, l'état de fin de course et l'écran de résultat, avec des vérifications automatisées.
 
 L'IA a ensuite aidé à revoir l'affichage du menu, des compteurs des joueurs et du résultat, à adapter les commandes et à intégrer les polices libres, avec vérification des rendus et de la navigation. Issam a également vérifié le résultat manuellement dans le jeu.
+
+Issam a utilisé l’IA pour concevoir, coder et vérifier le décompte de départ, les chronomètres, le damier de fin de tour et la revanche. Elle a aussi servi au débogage du point de retour après une chute et à la vérification des espacements et de la lisibilité du bandeau.
 
 Cette déclaration concerne uniquement les contributions d'Issam et ne décrit pas les pratiques des autres membres du groupe.
 ## Utilisation de l'IA — contribution de [Ton prénom]

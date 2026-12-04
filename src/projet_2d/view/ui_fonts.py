@@ -4,7 +4,7 @@ from pathlib import Path
 import pygame
 
 
-FONT_DIRECTORY = Path(__file__).resolve().parents[1] / "assets" / "fonts"
+FONT_DIRECTORY = Path(__file__).resolve().parents[3] / "assets" / "fonts"
 
 
 def load_ui_font(filename: str, size: int) -> pygame.font.Font:
