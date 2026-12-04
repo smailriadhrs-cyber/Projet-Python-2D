@@ -1,3 +1,4 @@
+# Kart-Engine v2.3
 from constants import (
     GameState,
     COLOR_CAR_P1,
