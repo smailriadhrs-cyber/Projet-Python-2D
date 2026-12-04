@@ -2,7 +2,7 @@
 from math import sin
 
 import pygame
-from constants import (
+from projet_2d.constants import (
     WINDOW_WIDTH, WINDOW_HEIGHT,
     COLOR_BG, COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,
     COLOR_WHITE, COLOR_MUTED, PLAYER_PANEL_COLORS,
@@ -12,9 +12,9 @@ from constants import (
     MENU_KEY_SIZE, MENU_KEY_ROW_HEIGHT, HUD_PANEL_WIDTH, HUD_PANEL_HEIGHT,
     GameState
 )
-from model.game_model import GO_MS, GameModel
-from view.circuit_view import CircuitView
-from view.ui_fonts import load_ui_font
+from projet_2d.model.game_model import GO_MS, GameModel
+from projet_2d.view.circuit_view import CircuitView
+from projet_2d.view.ui_fonts import load_ui_font
 
 
 def format_time(ms: int) -> str:

@@ -1,6 +1,6 @@
 # Kart-Engine v2.3
-from model.circuit import Circuit
-from model.road_tile import RoadTile
+from projet_2d.model.circuit import Circuit
+from projet_2d.model.road_tile import RoadTile
 
 
 class RaceCoordinator:

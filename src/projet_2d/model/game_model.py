@@ -1,13 +1,13 @@
 # Kart-Engine v2.3
-from constants import (
+from projet_2d.constants import (
     GameState,
     COLOR_CAR_P1,
     COLOR_CAR_P2,
     TILE_SIZE,
 )
-from model.car import Car
-from model.circuit import Circuit
-from model.race_coordinator import RaceCoordinator
+from projet_2d.model.car import Car
+from projet_2d.model.circuit import Circuit
+from projet_2d.model.race_coordinator import RaceCoordinator
 
 
 COUNTDOWN_MS = 3000
