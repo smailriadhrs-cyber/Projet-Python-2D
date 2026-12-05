@@ -117,3 +117,12 @@ L'IA a également aidé à concevoir et coder progressivement les fonctionnalit�
 Chaque étape a été intégrée séparément, testée manuellement dans le jeu (`py main.py`), déboguée (notamment sur la gestion des vitesses et l'adaptation aux données des terrains) et ajustée au niveau des constantes de conduite par Riadh.
 
 Cette déclaration concerne uniquement les contributions de Riadh et ne décrit pas les pratiques des autres membres du groupe.
+## Utilisation de l'IA — contribution de Samir
+
+Pour la partie circuits, gestion des terrains, blocs spéciaux et rendu graphique de la piste, Samir a utilisé une IA afin de mieux comprendre l'énoncé du projet, l'architecture MVC du squelette de départ ainsi que les commandes et le fonctionnement de Git (commits, `push`, `pull`, `checkout` et gestion de la synchronisation avec l'équipe).
+
+L'IA a également aidé à concevoir et coder progressivement les fonctionnalités suivantes : la séparation entre les données de la piste (`RoadTile`, `Circuit`) et son affichage (`CircuitView`), la gestion des cinq types de terrains (`road`, `grass`, `dirt`, `ice`, `void`) avec leurs propriétés physiques et la gestion du hors-carte, l'ajout des blocs spéciaux (départs joueurs 1 et 2, checkpoints, ligne d'arrivée, boosts orientables) et de leurs méthodes utilitaires (`get_start_positions`, `is_boost_at_pixel`, `is_void_at_pixel`, `is_valid`), la création des trois circuits (`Ovale`, `Chicane`, `Rallye Glace`), le rendu procédural optimisé par mise en cache (textures des terrains, bordures et vibreurs de séparation, décorations sur l'herbe et chevrons de boost animés), ainsi que les docstrings associées et la rédaction des sections correspondantes du README.
+
+Chaque étape a été intégrée séparément, testée manuellement dans le jeu (`main.py`), déboguée et ajustée par Samir (notamment sur le placement des checkpoints sur toute la largeur de la piste, la position et l'orientation des blocs de boost, ainsi que le rendu visuel des circuits).
+
+Cette déclaration concerne uniquement les contributions de Samir et ne décrit pas les pratiques des autres membres du groupe.
