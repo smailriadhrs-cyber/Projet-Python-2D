@@ -108,9 +108,9 @@ L'IA a ensuite aidé à revoir l'affichage du menu, des compteurs des joueurs et
 Issam a utilisé l’IA pour concevoir, coder et vérifier le décompte de départ, les chronomètres, le damier de fin de tour et la revanche. Elle a aussi servi au débogage du point de retour après une chute et à la vérification des espacements et de la lisibilité du bandeau.
 
 Cette déclaration concerne uniquement les contributions d'Issam et ne décrit pas les pratiques des autres membres du groupe.
-## Utilisation de l'IA — contribution de [Ton prénom]
+## Utilisation de l'IA — contribution de Riadh
 
-Pour la partie physique des voitures, gestion des deux joueurs et effets visuels, [Ton prénom] a utilisé une IA afin de mieux comprendre l'énoncé du projet, l'architecture MVC du squelette de départ ainsi que les commandes et le fonctionnement de Git (branches, commits, push, pull et résolution de conflits de fusion).
+Pour la partie physique des voitures, gestion des deux joueurs et effets visuels, Riadh a utilisé une IA afin de mieux comprendre l'énoncé du projet, l'architecture MVC du squelette de départ ainsi que les commandes et le fonctionnement de Git (branches, commits, push, pull et résolution de conflits de fusion).
 
 L'IA a également aidé à concevoir et coder progressivement les fonctionnalités suivantes : freinage et marche arrière, déplacement 2D et frottements de l'air, système de dérapage automatique adapté aux propriétés des terrains, passage en mode deux joueurs sur un clavier, réactions aux blocs (boost et réapparition après chute dans le vide), collisions élastiques entre voitures, amélioration du sprite des véhicules et effets visuels (traces de dérapage, feux stop et flamme de boost), ainsi que les docstrings associées et la rédaction de cette section du README.
 
